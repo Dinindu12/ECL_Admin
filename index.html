@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eclipse Roleplay | Staff Web Admin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <img src="logo.png" alt="EC RP Logo" class="login-logo" />
+      <h1>ECLIPSE ROLEPLAY</h1>
+      <p class="login-sub">Staff Web Control Panel</p>
+      <form id="login-form" class="login-form">
+        <input type="url" id="login-bridge" placeholder="Bridge URL (e.g. https://ecrp-bridge.onrender.com)" required />
+        <input type="text" id="login-user" placeholder="MTA Account Username" required autocomplete="username" />
+        <input type="password" id="login-pass" placeholder="MTA Account Password" required autocomplete="current-password" />
+        <div id="login-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn primary full">Sign In</button>
+      </form>
+      <p class="login-hint">Verified live by your MTA Server via <code>general.adminpanel</code> ACL.</p>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="dash hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="logo.png" alt="EC RP" class="brand-logo" />
+        <div>
+          <div class="brand-title">ECLIPSE ROLEPLAY <span class="badge">WEB ADMIN</span></div>
+          <div class="brand-sub" id="srv-title">Connected</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="online-pill"><span class="dot"></span><span id="online-count">0</span> Online</span>
+        <button id="btn-heal-all" class="btn success">💚 Heal All</button>
+        <button id="btn-logout" class="btn ghost">Logout</button>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <button class="tab-btn active" data-tab="players">👥 Players</button>
+      <button class="tab-btn" data-tab="spectate">👁️ Web Spectate</button>
+      <button class="tab-btn" data-tab="resources">📦 Resources</button>
+      <button class="tab-btn" data-tab="bans">🔨 Bans</button>
+      <button class="tab-btn" data-tab="server">🖥️ Server</button>
+      <button class="tab-btn" data-tab="chat">💬 Admin Chat</button>
+    </nav>
+
+    <main class="main-wrap">
+      <!-- PLAYERS -->
+      <section id="tab-players" class="pane active">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Online Players</h3>
+              <input type="text" id="player-search" placeholder="Search player..." class="search-inp" />
+            </div>
+            <div id="players-list" class="list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3 id="sel-p-name">Select a Player</h3>
+              <button id="btn-go-spec" class="btn info sm hidden">👁️ Spectate</button>
+            </div>
+            <div id="player-details" class="details-empty">Click any player from the list to inspect or moderate.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WEB SPECTATE -->
+      <section id="tab-spectate" class="pane">
+        <div class="spec-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Live Monitor — <span id="spec-target-name">None</span></h3>
+              <div class="row">
+                <span id="spec-status" class="muted">Idle</span>
+                <button id="btn-spec-capture" class="btn info sm">📸 Capture Screen</button>
+                <button id="btn-spec-toggle" class="btn ghost sm">Pause</button>
+              </div>
+            </div>
+            <div class="spec-screen-box">
+              <img id="spec-img" class="spec-img hidden" alt="Live Player Screen" />
+              <div id="spec-placeholder" class="spec-placeholder">Select a player and click "Spectate" to stream their screen.</div>
+            </div>
+            <div class="spec-actions" id="spec-actions">
+              <button class="btn danger sm" data-sact="kick">Kick</button>
+              <button class="btn danger sm" data-sact="ban">Ban</button>
+              <button class="btn warn sm" data-sact="mute">Mute</button>
+              <button class="btn warn sm" data-sact="freeze">Freeze</button>
+              <button class="btn info sm" data-sact="slap">Slap</button>
+              <button class="btn info sm" data-sact="shout">Shout</button>
+              <button class="btn success sm" data-sact="sethealth">Heal 100%</button>
+              <button class="btn success sm" data-sact="repair">Fix Veh</button>
+            </div>
+          </div>
+
+          <div class="spec-side">
+            <div class="card">
+              <div class="card-head"><h3>Live Map Radar</h3><span id="spec-area" class="muted">Unknown</span></div>
+              <div class="map-box">
+                <img src="map.png" alt="San Andreas Map" class="map-img" />
+                <div id="map-marker" class="map-marker hidden"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Live Telemetry</h3></div>
+              <div id="spec-telemetry" class="tele-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESOURCES -->
+      <section id="tab-resources" class="pane">
+        <div class="card">
+          <div class="card-head">
+            <h3>Resources</h3>
+            <input type="text" id="res-search" placeholder="Search resource..." class="search-inp" />
+          </div>
+          <div id="resources-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- BANS -->
+      <section id="tab-bans" class="pane">
+        <div class="card">
+          <div class="card-head">
+            <h3>Server Bans</h3>
+            <div class="row">
+              <input type="text" id="ban-search" placeholder="Search nick / IP / serial..." class="search-inp" />
+              <button id="btn-ban-ip" class="btn danger sm">Ban IP</button>
+              <button id="btn-ban-serial" class="btn danger sm">Ban Serial</button>
+            </div>
+          </div>
+          <div id="bans-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- SERVER -->
+      <section id="tab-server" class="pane">
+        <div class="card">
+          <div class="card-head"><h3>Server Controls</h3></div>
+          <div id="srv-info" class="tele-grid" style="margin-bottom:16px;"></div>
+          <div class="row wrap">
+            <button class="btn warn" id="btn-srv-clearchat">Clear Chat</button>
+            <button class="btn ghost" id="btn-srv-gametype">Set Game Type</button>
+            <button class="btn ghost" id="btn-srv-map">Set Map Name</button>
+            <button class="btn ghost" id="btn-srv-pass">Set Password</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN CHAT -->
+      <section id="tab-chat" class="pane">
+        <div class="card">
+          <div class="card-head"><h3>Staff Admin Chat</h3></div>
+          <div id="chat-log" class="chat-log"></div>
+          <form id="chat-form" class="chat-form">
+            <input type="text" id="chat-input" placeholder="Send message to in-game admins..." required />
+            <button type="submit" class="btn primary">Send</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
